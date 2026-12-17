@@ -29,4 +29,58 @@ function updateCharts(history,counts){const emptyA=$("activity-empty"),emptyS=$(
 statusChart=new Chart($("status-chart"),{type:"doughnut",data:{labels:["New","Modified","Deleted","Unchanged"],datasets:[{data:[counts.New,counts.Modified,counts.Deleted,counts.Unchanged],backgroundColor:["#8b6de8","#e8a333","#e56a82","#21b487"],borderWidth:0,hoverOffset:5}]},options:{cutout:"76%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:currentResults.length>0}}}});}
 function exportCSV(){const header=["File path","Status","SHA-256","Size (bytes)"];const lines=[header,...currentResults.map(r=>[r.path,r.status,r.hash||"",r.size??""])].map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");const blob=new Blob([lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="fileguard-scan-report.csv";a.click();URL.revokeObjectURL(url);}
 function switchView(view){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active-view"));$(view+"-view").classList.add("active-view");document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("page-title").textContent=view==="overview"?"Overview":"Scan history";}
-$("choose-folder").addEventListener("click",chooseAndScan);$("rescan-btn").addEventListener("click",runScan);$("export-csv").addEventListener("click",exportCSV);document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approve(b.dataset.approve)));document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderResults();}));document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));$("clear-history").addEventListener("click",()=>{if(confirm("Clear scan history stored in this browser?")){writeStore(STORE_HISTORY,[]);renderHistory();updateCharts([],countStatuses([]));toast("Scan history cleared.");}});renderHistory();updateCharts([],countStatuses([]));
+$("choose-folder").addEventListener("click",chooseAndScan);$("rescan-btn").addEventListener("click",runScan);$("export-csv").addEventListener("click",exportCSV);document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approve(b.dataset.approve)));document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderResults();}));document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));$("clear-history").addEventListener("click",()=>{if(confirm("Clear scan history stored in this browser?")){writeStore(STORE_HISTORY,[]);renderHistory();
+const demoRows = [
+  {path:"Documents/Project-Report.pdf",name:"Project-Report.pdf",size:248320,hash:"a81f4d9c7b2e6a10f3d5c8b1a9e7d4f6",status:"Unchanged"},
+  {path:"Documents/Research-Notes.docx",name:"Research-Notes.docx",size:86400,hash:"c32a91e8f4b76d205a9c3e1f8b64d720",status:"Modified"},
+  {path:"Images/Logo-Concept.png",name:"Logo-Concept.png",size:512000,hash:"f19b8d3e6a2c4701b5d9e8f3a6c2d410",status:"New"},
+  {path:"Reports/Old-Summary.txt",name:"Old-Summary.txt",size:2048,hash:"—",status:"Deleted"},
+  {path:"Data/Inventory.csv",name:"Inventory.csv",size:18320,hash:"d72e4a91c8f3056b2e7a9d1c4f8b6305",status:"Unchanged"},
+  {path:"Scripts/backup_check.py",name:"backup_check.py",size:6420,hash:"9a4c1e7d3b8f2056c1d9a7e4f2b63085",status:"Modified"},
+  {path:"Media/Presentation.jpg",name:"Presentation.jpg",size:734003,hash:"b6e2f8a1c9d43705e3b7a6f2c1d8904e",status:"Unchanged"}
+];
+currentResults = demoRows;
+const demoCounts = countStatuses(demoRows);
+renderResults();
+renderStats(demoCounts, demoRows.length);
+$("last-scan").textContent = "ILLUSTRATIVE PREVIEW";
+for (const b of document.querySelectorAll("[data-approve]")) b.disabled = true;
+$("export-csv").disabled = true;
+$("rescan-btn").disabled = true;
+const demoHistory = [
+  {date:new Date(Date.now()-6*86400000).toISOString(),root:"Sample Project",total:18,New:4,Modified:2,Deleted:1,Unchanged:11},
+  {date:new Date(Date.now()-5*86400000).toISOString(),root:"Sample Project",total:19,New:2,Modified:3,Deleted:0,Unchanged:14},
+  {date:new Date(Date.now()-4*86400000).toISOString(),root:"Sample Project",total:20,New:1,Modified:4,Deleted:1,Unchanged:14},
+  {date:new Date(Date.now()-3*86400000).toISOString(),root:"Sample Project",total:20,New:0,Modified:2,Deleted:0,Unchanged:18},
+  {date:new Date(Date.now()-2*86400000).toISOString(),root:"Sample Project",total:21,New:3,Modified:1,Deleted:2,Unchanged:15},
+  {date:new Date(Date.now()-86400000).toISOString(),root:"Sample Project",total:21,New:1,Modified:2,Deleted:1,Unchanged:17},
+  {date:new Date().toISOString(),root:"Sample Project",total:demoRows.length,...demoCounts}
+];
+updateCharts(demoHistory,demoCounts);toast("Scan history cleared.");}});renderHistory();
+const demoRows = [
+  {path:"Documents/Project-Report.pdf",name:"Project-Report.pdf",size:248320,hash:"a81f4d9c7b2e6a10f3d5c8b1a9e7d4f6",status:"Unchanged"},
+  {path:"Documents/Research-Notes.docx",name:"Research-Notes.docx",size:86400,hash:"c32a91e8f4b76d205a9c3e1f8b64d720",status:"Modified"},
+  {path:"Images/Logo-Concept.png",name:"Logo-Concept.png",size:512000,hash:"f19b8d3e6a2c4701b5d9e8f3a6c2d410",status:"New"},
+  {path:"Reports/Old-Summary.txt",name:"Old-Summary.txt",size:2048,hash:"—",status:"Deleted"},
+  {path:"Data/Inventory.csv",name:"Inventory.csv",size:18320,hash:"d72e4a91c8f3056b2e7a9d1c4f8b6305",status:"Unchanged"},
+  {path:"Scripts/backup_check.py",name:"backup_check.py",size:6420,hash:"9a4c1e7d3b8f2056c1d9a7e4f2b63085",status:"Modified"},
+  {path:"Media/Presentation.jpg",name:"Presentation.jpg",size:734003,hash:"b6e2f8a1c9d43705e3b7a6f2c1d8904e",status:"Unchanged"}
+];
+currentResults = demoRows;
+const demoCounts = countStatuses(demoRows);
+renderResults();
+renderStats(demoCounts, demoRows.length);
+$("last-scan").textContent = "ILLUSTRATIVE PREVIEW";
+for (const b of document.querySelectorAll("[data-approve]")) b.disabled = true;
+$("export-csv").disabled = true;
+$("rescan-btn").disabled = true;
+const demoHistory = [
+  {date:new Date(Date.now()-6*86400000).toISOString(),root:"Sample Project",total:18,New:4,Modified:2,Deleted:1,Unchanged:11},
+  {date:new Date(Date.now()-5*86400000).toISOString(),root:"Sample Project",total:19,New:2,Modified:3,Deleted:0,Unchanged:14},
+  {date:new Date(Date.now()-4*86400000).toISOString(),root:"Sample Project",total:20,New:1,Modified:4,Deleted:1,Unchanged:14},
+  {date:new Date(Date.now()-3*86400000).toISOString(),root:"Sample Project",total:20,New:0,Modified:2,Deleted:0,Unchanged:18},
+  {date:new Date(Date.now()-2*86400000).toISOString(),root:"Sample Project",total:21,New:3,Modified:1,Deleted:2,Unchanged:15},
+  {date:new Date(Date.now()-86400000).toISOString(),root:"Sample Project",total:21,New:1,Modified:2,Deleted:1,Unchanged:17},
+  {date:new Date().toISOString(),root:"Sample Project",total:demoRows.length,...demoCounts}
+];
+updateCharts(demoHistory,demoCounts);

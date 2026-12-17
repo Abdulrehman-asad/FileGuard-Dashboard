@@ -40,7 +40,7 @@
           <div class="folder-status" id="folder-status">Waiting for folder</div>
         </div>
 
-        <div class="section-head"><div><h3>Integrity snapshot</h3><p>Latest scan results at a glance</p></div><span class="muted-label" id="last-scan">NO SCANS YET</span></div>
+        <div class="section-head"><div><h3>Integrity snapshot</h3><p>Latest scan results at a glance</p></div><span class="muted-label" id="last-scan">ILLUSTRATIVE PREVIEW</span></div>
         <div class="stats-grid">
           <article class="stat-card"><div class="stat-top"><span>Total files</span><span class="stat-icon blue">▤</span></div><strong id="stat-total">0</strong><small>Files discovered in latest scan</small></article>
           <article class="stat-card"><div class="stat-top"><span>New files</span><span class="stat-icon violet">＋</span></div><strong id="stat-new">0</strong><small>Not present in approved baseline</small></article>
@@ -55,7 +55,7 @@
         </div>
 
         <article class="panel results-panel">
-          <div class="panel-head results-head"><div><h3>Latest scan results</h3><p>Review files and approve changes to your baseline.</p></div><div class="result-actions"><button class="secondary-btn" id="export-csv" disabled>Export CSV</button><button class="secondary-btn" id="rescan-btn" disabled>↻ Rescan</button></div></div>
+          <div class="panel-head results-head"><div><h3>Latest scan results</h3><p>Sample preview is shown below. Your real scan will replace these examples.</p></div><div class="result-actions"><button class="secondary-btn" id="export-csv" disabled>Export CSV</button><button class="secondary-btn" id="rescan-btn" disabled>↻ Rescan</button></div></div>
           <div class="filter-row"><button class="filter active" data-filter="All">All <b id="filter-all">0</b></button><button class="filter" data-filter="New">New <b id="filter-new">0</b></button><button class="filter" data-filter="Modified">Modified <b id="filter-modified">0</b></button><button class="filter" data-filter="Deleted">Deleted <b id="filter-deleted">0</b></button><button class="filter" data-filter="Unchanged">Unchanged <b id="filter-unchanged">0</b></button></div>
           <div class="table-wrap"><table><thead><tr><th>FILE</th><th>STATUS</th><th>SHA-256 FINGERPRINT</th><th>SIZE</th></tr></thead><tbody id="results-body"><tr><td colspan="4" class="table-empty">Choose a folder and run your first scan. Results will appear here.</td></tr></tbody></table></div>
           <div class="approval-bar"><div><strong>Baseline approval</strong><span>Approve detected changes to make them the new reference state.</span></div><div class="approval-buttons"><button class="approve-btn approve-new" data-approve="New" disabled>Approve new</button><button class="approve-btn approve-mod" data-approve="Modified" disabled>Approve modified</button><button class="approve-btn approve-del" data-approve="Deleted" disabled>Approve deleted</button></div></div>
