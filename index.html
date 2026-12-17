@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>FileGuard — File Integrity Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">F</span><span>fileguard<small>INTEGRITY MONITOR</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-view="history"><span class="nav-icon">◷</span> Scan history</button>
+      <div class="sidebar-bottom">
+        <div class="security-card"><span class="shield">✓</span><strong>Your files stay local</strong><p>Scanning runs in your browser. File contents are not uploaded to a server.</p></div>
+        <div class="version">FILEGUARD <b>WEB DEMO</b><br><span>Version 1.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">FILE INTEGRITY MONITORING</div><h1 id="page-title">Overview</h1></div>
+        <div class="top-actions"><span class="local-pill"><i></i> LOCAL SCAN MODE</span><div class="avatar">FG</div></div>
+      </header>
+
+      <section id="overview-view" class="view active-view">
+        <div class="welcome-row">
+          <div><h2>Keep your files in check.</h2><p>Scan a folder, compare SHA-256 fingerprints, and review every detected change.</p></div>
+          <button class="primary-btn" id="choose-folder"><span>＋</span> Choose folder to scan</button>
+        </div>
+        <div class="folder-strip">
+          <div class="folder-symbol">▰</div><div class="folder-copy"><small>SELECTED FOLDER</small><strong id="folder-name">No folder selected</strong><span id="folder-path">Choose a folder to begin your first scan.</span></div>
+          <div class="folder-status" id="folder-status">Waiting for folder</div>
+        </div>
+
+        <div class="section-head"><div><h3>Integrity snapshot</h3><p>Latest scan results at a glance</p></div><span class="muted-label" id="last-scan">NO SCANS YET</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total files</span><span class="stat-icon blue">▤</span></div><strong id="stat-total">0</strong><small>Files discovered in latest scan</small></article>
+          <article class="stat-card"><div class="stat-top"><span>New files</span><span class="stat-icon violet">＋</span></div><strong id="stat-new">0</strong><small>Not present in approved baseline</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Modified</span><span class="stat-icon amber">↻</span></div><strong id="stat-modified">0</strong><small>Content fingerprint changed</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Deleted</span><span class="stat-icon rose">−</span></div><strong id="stat-deleted">0</strong><small>Missing from selected folder</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Unchanged</span><span class="stat-icon green">✓</span></div><strong id="stat-unchanged">0</strong><small>Matches approved baseline</small></article>
+        </div>
+
+        <div class="charts-grid">
+          <article class="panel chart-panel"><div class="panel-head"><div><h3>Scan activity</h3><p>File changes across your recent scans</p></div><span class="chart-tag">HISTORY</span></div><div class="chart-wrap"><canvas id="activity-chart"></canvas><div class="empty-chart" id="activity-empty">Your scan activity will appear here.</div></div></article>
+          <article class="panel chart-panel"><div class="panel-head"><div><h3>Current file status</h3><p>Distribution from the latest scan</p></div><span class="chart-tag">LATEST</span></div><div class="donut-wrap"><canvas id="status-chart"></canvas><div class="donut-center"><strong id="donut-total">0</strong><span>FILES</span></div><div class="empty-chart" id="status-empty">No scan data yet.</div></div></article>
+        </div>
+
+        <article class="panel results-panel">
+          <div class="panel-head results-head"><div><h3>Latest scan results</h3><p>Review files and approve changes to your baseline.</p></div><div class="result-actions"><button class="secondary-btn" id="export-csv" disabled>Export CSV</button><button class="secondary-btn" id="rescan-btn" disabled>↻ Rescan</button></div></div>
+          <div class="filter-row"><button class="filter active" data-filter="All">All <b id="filter-all">0</b></button><button class="filter" data-filter="New">New <b id="filter-new">0</b></button><button class="filter" data-filter="Modified">Modified <b id="filter-modified">0</b></button><button class="filter" data-filter="Deleted">Deleted <b id="filter-deleted">0</b></button><button class="filter" data-filter="Unchanged">Unchanged <b id="filter-unchanged">0</b></button></div>
+          <div class="table-wrap"><table><thead><tr><th>FILE</th><th>STATUS</th><th>SHA-256 FINGERPRINT</th><th>SIZE</th></tr></thead><tbody id="results-body"><tr><td colspan="4" class="table-empty">Choose a folder and run your first scan. Results will appear here.</td></tr></tbody></table></div>
+          <div class="approval-bar"><div><strong>Baseline approval</strong><span>Approve detected changes to make them the new reference state.</span></div><div class="approval-buttons"><button class="approve-btn approve-new" data-approve="New" disabled>Approve new</button><button class="approve-btn approve-mod" data-approve="Modified" disabled>Approve modified</button><button class="approve-btn approve-del" data-approve="Deleted" disabled>Approve deleted</button></div></div>
+        </article>
+      </section>
+
+      <section id="history-view" class="view">
+        <div class="welcome-row"><div><h2>Scan history</h2><p>A record of your previous scans in this browser.</p></div><button class="secondary-btn" id="clear-history">Clear history</button></div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>DATE & TIME</th><th>FOLDER</th><th>FILES</th><th>NEW</th><th>MODIFIED</th><th>DELETED</th><th>UNCHANGED</th></tr></thead><tbody id="history-body"><tr><td colspan="7" class="table-empty">No scan history yet.</td></tr></tbody></table></div></article>
+      </section>
+      <footer>FileGuard Web Demo <span>•</span> SHA-256 integrity checks <span>•</span> Your selected files stay in your browser</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="busy-overlay" id="busy"><div class="spinner"></div><strong>Scanning your folder</strong><span id="busy-text">Calculating SHA-256 fingerprints…</span></div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
